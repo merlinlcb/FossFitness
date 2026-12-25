@@ -10,6 +10,7 @@ import * as SystemUI from 'expo-system-ui';
 import { setupNotifications, rescheduleAll, addResponseListener } from './src/lib/notifications';
 import { fastHoursFor } from './src/lib/fasting';
 import { pagerTarget, pagerNeedsAlign } from './src/lib/pager';
+import { closeDetours } from './src/lib/subPages';
 import { useHealthConnectSync } from './src/state/hcSync';
 import TodayScreen from './src/screens/TodayScreen';
 import NutritionScreen from './src/screens/NutritionScreen';
@@ -77,10 +78,12 @@ function ShellInner({ index, setIndex, pages, setPages }) {
   const show = useCallback(
     (i, animated = true) => {
       setIndex(i);
+      // Leaving a page closes its detail sub-page (e.g. Nutrition → Water), so it reopens on the page itself.
+      setPages((p) => closeDetours(p, PAGES[i].key));
       setVisited((v) => ({ ...v, [i]: true, [i - 1]: true, [i + 1]: true }));
       if (pager.current) pager.current.scrollTo({ x: i * width, animated });
     },
-    [setIndex, width]
+    [setIndex, setPages, width]
   );
 
   // A scroll sent before the pager's content is measured is clamped to page 0, which is how the
@@ -150,9 +153,11 @@ function ShellInner({ index, setIndex, pages, setPages }) {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => {
       if (s === 'active' && stateRef.current.profile.onboarded) rescheduleAll(stateRef.current);
+      // Back from the background: show pages themselves, not the detail last logged from.
+      if (s === 'background') setPages((p) => closeDetours(p));
     });
     return () => sub.remove();
-  }, []);
+  }, [setPages]);
 
   // Android back: leave a sub-page first, then go back to the start page, then exit.
   useEffect(() => {
