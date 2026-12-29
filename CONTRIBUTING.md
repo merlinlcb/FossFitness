@@ -384,6 +384,34 @@ requests labelled `automated`; they never push to `main`, merge, tag or release.
 reviewed by an automated reviewer against the checklist above. Anything it can't verify with confidence goes to a
 human maintainer, and a human maintainer always has the final say.
 
+### Issues handed to the project bot
+
+The maintainer can hand an issue to the project's own bot (the **FossFitness Bot** app) by adding the `bot` label.
+Only a label added by the maintainer counts; nobody else can start the bot.
+
+What the bot does with a labelled issue:
+
+1. It reads the issue and the maintainer's comments on it. Comments from anyone else are not passed to the bot, so
+   if you want something changed, say so on the issue and the maintainer decides.
+2. It works on a copy of the code that has no access to the repository or any credentials, following
+   [AGENTS.md](AGENTS.md) like any other automated contributor.
+3. Its changes are checked by rules, not by the bot: no files AGENTS.md forbids, nothing on AGENTS.md's "ask a
+   human first" list unless the maintainer has allowed that file with a `bot-may-touch:<path>` label on the issue,
+   and at most about 300 changed lines outside tests.
+4. The checks CI runs (`npm ci`, lint and the tests in `app/`) are run again on exactly what will be pushed.
+5. It opens a pull request from a `bot/<issue>-<short-name>` branch, labelled `automated`, that says how it fixes
+   the issue, and labels the issue `bot-pr`.
+
+If the issue text is edited by anyone other than the maintainer after it was labelled, the bot won't start; the
+maintainer reads the change and labels it again.
+
+Labels you may see: `bot-working` (in progress), `bot-pr` (a pull request is open), `bot-stuck` (it tried twice
+and couldn't finish; the maintainer takes it from there).
+
+The bot's pull requests go through the same review as other automated ones. If the reviewer asks for changes, the
+bot revises the pull request, up to two times; after that it goes to the maintainer. While the bot is new, the
+maintainer also approves each of its pull requests before it merges, even when the reviewer has passed it.
+
 ## Releases
 
 Releases go to people's phones automatically: GitHub builds are offered by the in-app updater (through HealthHub),
