@@ -47,8 +47,8 @@
   "overrides": {
     "domutils": "4.1.0",
     "image-size": "2.0.3",
-    "postcss": "8.5.18",
-    "tar": "8.0.2"
+    "postcss": "8.5.23",
+    "tar": "8.1.9"
   },
   "expo": {
     "autolinking": {
